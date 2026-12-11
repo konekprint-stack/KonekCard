@@ -273,7 +273,7 @@
       reader.onload = function(ev) {
         const img = new Image();
         img.onload = function() {
-          const maxSide = 320;
+          const maxSide = 180;
           let w = img.width;
           let h = img.height;
           if (w > maxSide || h > maxSide) {
@@ -288,7 +288,7 @@
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
 
-          nuevoLogoBase64 = canvas.toDataURL("image/jpeg", 0.85);
+          nuevoLogoBase64 = canvas.toDataURL("image/jpeg", 0.78);
 
           const prev = document.getElementById("adminLogoPreview");
           prev.src = nuevoLogoBase64;
@@ -317,7 +317,7 @@
         const adminPreview = document.getElementById("adminLogoPreview");
         const btnRemoveLogo = document.getElementById("btnRemoveLogo");
 
-        if (data.negocio.logo && data.negocio.logo.startsWith("http")) {
+        if (data.negocio.logo && (data.negocio.logo.startsWith("http") || data.negocio.logo.startsWith("data:image"))) {
           if (data.modoMaestro) {
             topLogo.classList.add("hidden");
             masterLogo.src = data.negocio.logo;
