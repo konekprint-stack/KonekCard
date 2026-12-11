@@ -205,7 +205,7 @@
 
   <script>
     // PEGA AQUÍ TU URL /exec DE GOOGLE APPS SCRIPT:
-    const API_URL = "https://script.google.com/macros/s/AKfycbwO81t5tVQNxo2Wt4LQ4KCJ6o-xYCbUp4UdshCSpm7fyChpvnqSGvenIASZ2WcDlMn85Q/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwx4cZy8N4Efjw41_dpksuL85pMaHA8gdzcjv0TSUa5QUaJMXJ7eIbmdBA215hbYNTeZQ/exec";
 
     const urlParams = new URLSearchParams(window.location.search);
     const currentClientId = (urlParams.get("c") || "").trim().toUpperCase();
@@ -222,33 +222,33 @@
           reject(new Error("Falta configurar API_URL en index.html"));
           return;
         }
-        const cb = "kc_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-        const script = document.createElement("script");
-        script.referrerPolicy = "no-referrer";
-        const packed = encodeURIComponent(action + "|" + (paramVal || "") + "|" + cb);
+
+        const reqId = "kc_req_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        const iframe = document.createElement("iframe");
+        iframe.style.display = "none";
+        const packed = encodeURIComponent(action + "|" + (paramVal || "") + "|" + reqId);
+
+        const cleanup = () => {
+          window.removeEventListener("message", onMsg);
+          if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+        };
 
         const timer = setTimeout(() => {
-          delete window[cb];
-          if (script.parentNode) script.parentNode.removeChild(script);
-          reject(new Error("Tiempo de espera agotado"));
+          cleanup();
+          reject(new Error("Tiempo de espera agotado al conectar con Google"));
         }, 15000);
 
-        window[cb] = (data) => {
-          clearTimeout(timer);
-          delete window[cb];
-          if (script.parentNode) script.parentNode.removeChild(script);
-          resolve(data);
-        };
+        function onMsg(ev) {
+          if (ev.data && ev.data.reqId === reqId) {
+            clearTimeout(timer);
+            cleanup();
+            resolve(ev.data.data);
+          }
+        }
 
-        script.onerror = () => {
-          clearTimeout(timer);
-          delete window[cb];
-          if (script.parentNode) script.parentNode.removeChild(script);
-          reject(new Error("Error de conexión con Google Apps Script"));
-        };
-
-        script.src = cleanBase + "?q=" + packed + "&_t=" + Date.now();
-        document.head.appendChild(script);
+        window.addEventListener("message", onMsg);
+        iframe.src = cleanBase + "?q=" + packed + "&_t=" + Date.now();
+        document.body.appendChild(iframe);
       });
     }
 
@@ -576,7 +576,7 @@
       document.getElementById("assignModal").style.display = "flex";
     }
 
-    function closeAssignModal() {api
+    function closeAssignModal() {
       document.getElementById("assignModal").style.display = "none";
       clientToAssign = null;
     }
