@@ -19,8 +19,9 @@
     .brand-badge { font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
     .lock-btn { background: var(--card); border: 1px solid rgba(255,255,255,0.12); color: var(--text); width: 42px; height: 42px; border-radius: 12px; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .card { background: var(--card); border-radius: 22px; padding: 24px 20px; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 18px 35px rgba(0,0,0,0.35); text-align: center; margin-bottom: 16px; }
-    .logo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; margin: 0 auto 12px; border: 3px solid var(--primary); display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
-    .master-logo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; margin: 0 auto 10px; border: 3px solid var(--primary); display: none; box-shadow: 0 8px 22px rgba(0,0,0,0.45); }
+    .logo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; margin: 0 auto 12px; border: 3px solid var(--primary); display: block; background: #0f172a; box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
+    .master-logo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; margin: 0 auto 10px; border: 3px solid var(--primary); display: block; background: #0f172a; box-shadow: 0 8px 22px rgba(0,0,0,0.45); }
+    .hidden { display: none !important; }
     h1 { font-size: 1.45rem; margin-bottom: 4px; }
     .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
     .client-box { background: rgba(15,23,42,0.6); border-radius: 14px; padding: 14px 12px; margin-bottom: 18px; }
@@ -68,7 +69,7 @@
     }
     .client-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .logo-preview-box { background: #0f172a; border: 1px dashed rgba(255,255,255,0.2); border-radius: 14px; padding: 16px; text-align: center; margin-top: 8px; }
-    .logo-preview-img { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); margin: 0 auto 10px; display: none; }
+    .logo-preview-img { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); margin: 0 auto 10px; display: block; background: #0f172a; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal { background: var(--card); border-radius: 18px; padding: 20px; width: 100%; max-width: 380px; border: 1px solid rgba(255,255,255,0.12); }
     .status-msg { margin-top: 12px; font-size: 0.88rem; color: #fbbf24; text-align: center; }
@@ -86,7 +87,7 @@
     <div class="card" id="mainCard">
       <p id="loadingText">⏳ Cargando tarjeta...</p>
       <div id="publicContent" style="display:none;">
-        <img id="bizLogo" class="logo" alt="Logo">
+        <img id="bizLogo" class="logo hidden" src="" alt="Logo" onerror="this.classList.add('hidden')">
         <h1 id="bizName">Barbería</h1>
         <p class="subtitle" id="bizSubtitle">Programa de Clientes Frecuentes</p>
 
@@ -103,7 +104,7 @@
         <!-- MODO LLAVERO MAESTRO (BARBERO) -->
         <div id="masterKeyView" style="display:none;">
           <div class="client-box">
-            <img id="masterBizLogo" class="master-logo" alt="Logo del negocio">
+            <img id="masterBizLogo" class="master-logo hidden" src="" alt="Logo del negocio" onerror="this.classList.add('hidden')">
             <div id="masterDefaultIcon" style="font-size:2rem; margin-bottom:6px;">🔑</div>
             <div class="client-name">Llavero Maestro de Mostrador</div>
             <p class="subtitle" style="margin:6px 0 0;">Toca el candado 🔒 arriba a la derecha para registrar clientes, sumar visitas o vincular llaveros KonekTag.</p>
@@ -157,17 +158,17 @@
         <button class="btn btn-green" id="btnCreateClient" onclick="createNewClient()">✅ Registrar y Sumar 1ª Visita</button>
       </div>
 
-      <!-- TAB 3: ACTUALIZAR LOGOTIPO DEL NEGOCIO -->
+      <!-- TAB 3: ACTUALIZAR LOGOTIPO DEL NEGOCIO (IGUAL QUE KONEKPAY) -->
       <div id="viewLogo" style="display:none;">
-        <label style="font-size:0.85rem; color:var(--muted);">Logotipo del Negocio (Se muestra en el Llavero Maestro y tarjetas)</label>
+        <label style="font-size:0.85rem; color:var(--muted);">Logotipo del Negocio (Opcional)</label>
         <div class="logo-preview-box">
-          <img id="adminLogoPreview" class="logo-preview-img" alt="Vista previa logo">
-          <p id="adminLogoEmptyText" style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Aún no has subido un logotipo</p>
-          <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoSelected(event)">
-          <button class="btn btn-outline btn-sm" type="button" onclick="document.getElementById('logoFileInput').click()">📷 Seleccionar Imagen</button>
+          <img id="adminLogoPreview" class="logo-preview-img hidden" src="" alt="Vista previa logo">
+          <p id="adminLogoEmptyText" style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Se optimiza automáticamente en formato circular</p>
+          <input type="file" id="inLogoFile" accept="image/*" style="display:none;">
+          <button class="btn btn-outline btn-sm" type="button" onclick="document.getElementById('inLogoFile').click()">🖼️ Subir / Cambiar Logo</button>
         </div>
-        <button class="btn btn-green" type="button" onclick="saveBusinessLogo()">💾 Guardar Logotipo</button>
-        <button class="btn btn-danger" type="button" id="btnRemoveLogo" style="display:none;" onclick="removeBusinessLogo()">🗑️ Quitar Logotipo</button>
+        <button class="btn btn-green" id="btnSaveLogo" type="button" onclick="saveBusinessLogo()">💾 Guardar Logotipo</button>
+        <button class="btn btn-danger hidden" id="btnRemoveLogo" type="button" onclick="removeBusinessLogo()">🗑️ Quitar Logotipo</button>
       </div>
 
       <div class="status-msg" id="adminStatus"></div>
@@ -205,7 +206,7 @@
 
   <script>
     // PEGA AQUÍ TU URL /exec DE GOOGLE APPS SCRIPT:
-    const API_URL = "https://script.google.com/macros/s/AKfycbwx4cZy8N4Efjw41_dpksuL85pMaHA8gdzcjv0TSUa5QUaJMXJ7eIbmdBA215hbYNTeZQ/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbyvmTEexJzIiXzqguIpxrCzjPsCtV-6qVRCSrV9iDvyYzHSQ6Bh-PunZssdTFTDC3YFHQ/exec";
 
     const urlParams = new URLSearchParams(window.location.search);
     const currentClientId = (urlParams.get("c") || "").trim().toUpperCase();
@@ -213,9 +214,9 @@
     let appData = null;
     let verifiedPin = "";
     let clientToAssign = null;
-    let pendingLogoBase64 = "";
+    let nuevoLogoBase64 = "";
 
-    function jsonpRequest(action, paramVal) {
+    function jsonpRequest(queryParams) {
       return new Promise((resolve, reject) => {
         const cleanBase = API_URL.trim().replace(/\/u\/\d+\//, "/").replace(/\/+$/, "");
         if (!cleanBase.startsWith("https://script.google.com/")) {
@@ -226,7 +227,18 @@
         const script = document.createElement("script");
         script.crossOrigin = "anonymous";
         script.referrerPolicy = "no-referrer";
-        const packed = encodeURIComponent(action + "|" + (paramVal || "") + "|" + cb);
+
+        let url = "";
+        if (queryParams.action === "getCard" || queryParams.action === "verifyPin") {
+          const val = queryParams.action === "getCard" ? (queryParams.c || "") : (queryParams.pin || "");
+          const packed = encodeURIComponent(queryParams.action + "|" + val + "|" + cb);
+          url = cleanBase + "?q=" + packed + "&_t=" + Date.now();
+        } else {
+          queryParams.callback = cb;
+          queryParams._t = Date.now();
+          const qs = Object.keys(queryParams).map(k => encodeURIComponent(k) + "=" + encodeURIComponent(queryParams[k])).join("&");
+          url = cleanBase + "?" + qs;
+        }
 
         const timer = setTimeout(() => {
           delete window[cb];
@@ -248,25 +260,49 @@
           reject(new Error("Error de conexión con Google Apps Script"));
         };
 
-        script.src = cleanBase + "?q=" + packed + "&_t=" + Date.now();
+        script.src = url;
         document.head.appendChild(script);
       });
     }
 
-    async function postAction(payloadObj) {
-      const cleanBase = API_URL.trim().replace(/\/u\/\d+\//, "/").replace(/\/+$/, "");
-      await fetch(cleanBase, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payloadObj)
-      });
-      await new Promise(r => setTimeout(r, 2500));
-    }
-    
+    // Compresión automática de logotipo (máx 320px) idéntica a KonekPay
+    document.getElementById("inLogoFile").addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const maxSide = 320;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          nuevoLogoBase64 = canvas.toDataURL("image/jpeg", 0.85);
+
+          const prev = document.getElementById("adminLogoPreview");
+          prev.src = nuevoLogoBase64;
+          prev.classList.remove("hidden");
+          document.getElementById("btnRemoveLogo").classList.remove("hidden");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
     async function loadApp() {
       try {
-        const data = await jsonpRequest("getCard", currentClientId);
+        const data = await jsonpRequest({ action: "getCard", c: currentClientId });
         if (!data || !data.success) {
           document.getElementById("loadingText").textContent = "❌ " + (data?.error || "No se pudo cargar");
           return;
@@ -279,32 +315,29 @@
         const masterLogo = document.getElementById("masterBizLogo");
         const masterIcon = document.getElementById("masterDefaultIcon");
         const adminPreview = document.getElementById("adminLogoPreview");
-        const adminEmptyText = document.getElementById("adminLogoEmptyText");
         const btnRemoveLogo = document.getElementById("btnRemoveLogo");
 
-        if (data.negocio.logo) {
+        if (data.negocio.logo && data.negocio.logo.startsWith("http")) {
           if (data.modoMaestro) {
-            topLogo.style.display = "none";
+            topLogo.classList.add("hidden");
             masterLogo.src = data.negocio.logo;
-            masterLogo.style.display = "block";
+            masterLogo.classList.remove("hidden");
             masterIcon.style.display = "none";
           } else {
             topLogo.src = data.negocio.logo;
-            topLogo.style.display = "block";
-            masterLogo.style.display = "none";
+            topLogo.classList.remove("hidden");
+            masterLogo.classList.add("hidden");
             masterIcon.style.display = "block";
           }
           adminPreview.src = data.negocio.logo;
-          adminPreview.style.display = "block";
-          adminEmptyText.style.display = "none";
-          btnRemoveLogo.style.display = "inline-flex";
+          adminPreview.classList.remove("hidden");
+          btnRemoveLogo.classList.remove("hidden");
         } else {
-          topLogo.style.display = "none";
-          masterLogo.style.display = "none";
+          topLogo.classList.add("hidden");
+          masterLogo.classList.add("hidden");
           masterIcon.style.display = "block";
-          adminPreview.style.display = "none";
-          adminEmptyText.style.display = "block";
-          btnRemoveLogo.style.display = "none";
+          adminPreview.classList.add("hidden");
+          btnRemoveLogo.classList.add("hidden");
         }
 
         document.getElementById("loadingText").style.display = "none";
@@ -382,7 +415,7 @@
       if (!pin) return;
       document.getElementById("pinError").textContent = "Verificando...";
       try {
-        const res = await jsonpRequest("verifyPin", pin);
+        const res = await jsonpRequest({ action: "verifyPin", pin: pin });
         if (res && res.success) {
           verifiedPin = pin;
           closePinModal();
@@ -415,64 +448,66 @@
       document.getElementById("adminStatus").textContent = "";
     }
 
-    function handleLogoSelected(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          const maxSize = 240;
-          let w = img.width;
-          let h = img.height;
-          if (w > h) {
-            if (w > maxSize) { h *= maxSize / w; w = maxSize; }
-          } else {
-            if (h > maxSize) { w *= maxSize / h; h = maxSize; }
-          }
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
-          pendingLogoBase64 = canvas.toDataURL("image/jpeg", 0.82);
-
-          const preview = document.getElementById("adminLogoPreview");
-          preview.src = pendingLogoBase64;
-          preview.style.display = "block";
-          document.getElementById("adminLogoEmptyText").style.display = "none";
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
+    // Subida de logotipo mediante POST text/plain (igual que KonekPay)
     async function saveBusinessLogo() {
-      if (!pendingLogoBase64) {
+      if (!nuevoLogoBase64) {
         document.getElementById("adminStatus").textContent = "⚠️ Primero selecciona una imagen de logotipo.";
         return;
       }
-      document.getElementById("adminStatus").textContent = "⏳ Subiendo logotipo del negocio...";
-      await postAction({
-        action: "updateLogo",
-        pin: verifiedPin,
-        logoBase64: pendingLogoBase64
-      });
-      pendingLogoBase64 = "";
-      document.getElementById("adminStatus").textContent = "✅ Logotipo actualizado correctamente.";
-      await loadApp();
+      const btn = document.getElementById("btnSaveLogo");
+      btn.disabled = true;
+      document.getElementById("adminStatus").textContent = "⏳ Subiendo logotipo...";
+
+      try {
+        const cleanBase = API_URL.trim().replace(/\/u\/\d+\//, "/").replace(/\/+$/, "");
+        const response = await fetch(cleanBase, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "updateLogo",
+            pin: verifiedPin,
+            logoBase64: nuevoLogoBase64
+          })
+        });
+        const res = await response.json();
+        if (!res.success) {
+          document.getElementById("adminStatus").textContent = "⚠️ " + res.error;
+        } else {
+          nuevoLogoBase64 = "";
+          document.getElementById("inLogoFile").value = "";
+          document.getElementById("adminStatus").textContent = "✅ ¡Logotipo actualizado!";
+          await loadApp();
+        }
+      } catch (e) {
+        document.getElementById("adminStatus").textContent = "❌ Error al guardar logo: " + e.message;
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     async function removeBusinessLogo() {
       document.getElementById("adminStatus").textContent = "⏳ Quitando logotipo...";
-      await postAction({
-        action: "updateLogo",
-        pin: verifiedPin,
-        removeLogo: "true"
-      });
-      pendingLogoBase64 = "";
-      document.getElementById("adminStatus").textContent = "✅ Logotipo eliminado.";
-      await loadApp();
+      try {
+        const cleanBase = API_URL.trim().replace(/\/u\/\d+\//, "/").replace(/\/+$/, "");
+        const response = await fetch(cleanBase, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "updateLogo",
+            pin: verifiedPin,
+            removeLogo: true
+          })
+        });
+        const res = await response.json();
+        if (res.success) {
+          nuevoLogoBase64 = "";
+          document.getElementById("inLogoFile").value = "";
+          document.getElementById("adminStatus").textContent = "✅ Logotipo eliminado.";
+          await loadApp();
+        }
+      } catch (e) {
+        document.getElementById("adminStatus").textContent = "❌ Error: " + e.message;
+      }
     }
 
     function renderClientList() {
@@ -539,7 +574,7 @@
       }
 
       document.getElementById("adminStatus").textContent = "⏳ Guardando cliente...";
-      await postAction({
+      const res = await jsonpRequest({
         action: "registerClient",
         pin: verifiedPin,
         nombre: nombre,
@@ -547,6 +582,11 @@
         customId: customId,
         visitaInicial: 1
       });
+
+      if (!res || !res.success) {
+        document.getElementById("adminStatus").textContent = "⚠️ " + (res?.error || "Error al guardar");
+        return;
+      }
 
       document.getElementById("newClientName").value = "";
       document.getElementById("newClientPhone").value = "";
@@ -558,16 +598,20 @@
 
     async function handleAddVisit(id, nombre) {
       document.getElementById("adminStatus").textContent = "⏳ Sumando visita a " + nombre + "...";
-      await postAction({ action: "addVisit", pin: verifiedPin, id: id });
-      document.getElementById("adminStatus").textContent = "✅ +1 visita registrada para " + nombre + ".";
-      await loadApp();
+      const res = await jsonpRequest({ action: "addVisit", pin: verifiedPin, id: id });
+      if (res && res.success) {
+        document.getElementById("adminStatus").textContent = "✅ +1 visita registrada para " + nombre + ".";
+        await loadApp();
+      }
     }
 
     async function handleRedeem(id, nombre) {
       document.getElementById("adminStatus").textContent = "⏳ Canjeando premio de " + nombre + "...";
-      await postAction({ action: "redeemReward", pin: verifiedPin, id: id });
-      document.getElementById("adminStatus").textContent = "🎉 Premio canjeado para " + nombre + ".";
-      await loadApp();
+      const res = await jsonpRequest({ action: "redeemReward", pin: verifiedPin, id: id });
+      if (res && res.success) {
+        document.getElementById("adminStatus").textContent = "🎉 Premio canjeado para " + nombre + ".";
+        await loadApp();
+      }
     }
 
     function openAssignModal(oldId, nombre) {
@@ -587,14 +631,16 @@
       if (!newTag || !clientToAssign) return;
       closeAssignModal();
       document.getElementById("adminStatus").textContent = "⏳ Vinculando llavero " + newTag + "...";
-      await postAction({
+      const res = await jsonpRequest({
         action: "assignTag",
         pin: verifiedPin,
         oldId: clientToAssign,
         newTagId: newTag
       });
-      document.getElementById("adminStatus").textContent = "✅ Llavero " + newTag + " vinculado correctamente.";
-      await loadApp();
+      if (res && res.success) {
+        document.getElementById("adminStatus").textContent = "✅ Llavero " + newTag + " vinculado correctamente.";
+        await loadApp();
+      }
     }
 
     window.addEventListener("DOMContentLoaded", loadApp);
