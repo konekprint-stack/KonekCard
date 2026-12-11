@@ -224,6 +224,7 @@
         }
         const cb = "kc_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
         const script = document.createElement("script");
+        script.crossOrigin = "anonymous";
         script.referrerPolicy = "no-referrer";
         const packed = encodeURIComponent(action + "|" + (paramVal || "") + "|" + cb);
 
