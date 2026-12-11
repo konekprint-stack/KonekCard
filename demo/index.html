@@ -216,41 +216,42 @@
     let pendingLogoBase64 = "";
 
     function jsonpRequest(action, paramVal) {
-  return new Promise((resolve, reject) => {
-    const cleanBase = API_URL.trim().replace(/\/u\/\d+\//, "/").replace(/\/+$/, "");
-    if (!cleanBase.startsWith("https://script.google.com/")) {
-      reject(new Error("Falta configurar API_URL en index.html"));
-      return;
+      return new Promise((resolve, reject) => {
+        const cleanBase = API_URL.trim().replace(/\/u\/\d+\//, "/").replace(/\/+$/, "");
+        if (!cleanBase.startsWith("https://script.google.com/")) {
+          reject(new Error("Falta configurar API_URL en index.html"));
+          return;
+        }
+        const cb = "kc_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        script.referrerPolicy = "no-referrer";
+        const packed = encodeURIComponent(action + "|" + (paramVal || "") + "|" + cb);
+
+        const timer = setTimeout(() => {
+          delete window[cb];
+          if (script.parentNode) script.parentNode.removeChild(script);
+          reject(new Error("Tiempo de espera agotado"));
+        }, 15000);
+
+        window[cb] = (data) => {
+          clearTimeout(timer);
+          delete window[cb];
+          if (script.parentNode) script.parentNode.removeChild(script);
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          clearTimeout(timer);
+          delete window[cb];
+          if (script.parentNode) script.parentNode.removeChild(script);
+          reject(new Error("Error de conexión con Google Apps Script"));
+        };
+
+        script.src = cleanBase + "?q=" + packed + "&_t=" + Date.now();
+        document.head.appendChild(script);
+      });
     }
-    const cb = "kc_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-    const script = document.createElement("script");
-    script.referrerPolicy = "no-referrer";
-    const packed = encodeURIComponent(action + "|" + (paramVal || "") + "|" + cb);
 
-    const timer = setTimeout(() => {
-      delete window[cb];
-      if (script.parentNode) script.parentNode.removeChild(script);
-      reject(new Error("Tiempo de espera agotado"));
-    }, 15000);
-
-    window[cb] = (data) => {
-      clearTimeout(timer);
-      delete window[cb];
-      if (script.parentNode) script.parentNode.removeChild(script);
-      resolve(data);
-    };
-
-    script.onerror = () => {
-      clearTimeout(timer);
-      delete window[cb];
-      if (script.parentNode) script.parentNode.removeChild(script);
-      reject(new Error("Error de conexión con Google Apps Script"));
-    };
-
-    script.src = cleanBase + "?q=" + packed + "&_t=" + Date.now();
-    document.head.appendChild(script);
-  });
-}
     async function postAction(payloadObj) {
       const cleanBase = API_URL.trim().replace(/\/u\/\d+\//, "/").replace(/\/+$/, "");
       const formBody = new URLSearchParams(payloadObj);
@@ -281,7 +282,6 @@
         const btnRemoveLogo = document.getElementById("btnRemoveLogo");
 
         if (data.negocio.logo) {
-          // En modo maestro el logo va protagonista dentro del recuadro "Llavero Maestro"
           if (data.modoMaestro) {
             topLogo.style.display = "none";
             masterLogo.src = data.negocio.logo;
@@ -576,7 +576,7 @@
       document.getElementById("assignModal").style.display = "flex";
     }
 
-    function closeAssignModal() {
+    function closeAssignModal() {api
       document.getElementById("assignModal").style.display = "none";
       clientToAssign = null;
     }
