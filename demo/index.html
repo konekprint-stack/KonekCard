@@ -253,17 +253,39 @@
       });
     }
     
-    async function postAction(payloadObj) {
-      const cleanBase = API_URL.trim().replace(/\/u\/\d+\//, "/").replace(/\/+$/, "");
-      const formBody = new URLSearchParams(payloadObj);
-      await fetch(cleanBase, {
-        method: "POST",
-        mode: "no-cors",
-        body: formBody
-      });
-      await new Promise(r => setTimeout(r, 1500));
-    }
+    function postAction(payloadObj) {
+  return new Promise((resolve) => {
+    const cleanBase = API_URL.trim().replace(/\/u\/\d+\//, "/").replace(/\/+$/, "");
+    const frameName = "kc_post_" + Date.now();
+    const iframe = document.createElement("iframe");
+    iframe.name = frameName;
+    iframe.style.display = "none";
 
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = cleanBase;
+    form.target = frameName;
+    form.style.display = "none";
+
+    Object.keys(payloadObj).forEach((key) => {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = key;
+      input.value = payloadObj[key];
+      form.appendChild(input);
+    });
+
+    document.body.appendChild(iframe);
+    document.body.appendChild(form);
+    form.submit();
+
+    setTimeout(() => {
+      if (form.parentNode) form.parentNode.removeChild(form);
+      if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+      resolve();
+    }, 3000);
+  });
+}
     async function loadApp() {
       try {
         const data = await jsonpRequest("getCard", currentClientId);
